@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import express from 'express';
 import { ApiError } from './errors.js';
 import { parsePositiveId, parseFilters } from './validation.js';
 
@@ -36,8 +37,23 @@ export function createRouter(store) {
     
     res.json({ data: task });
   });
-  
-  // 405 Method Not Allowed для известных путей
+
+  // --- ВРЕМЕННЫЙ ОБРАБОТЧИК ДЛЯ КР3 (ДОЛЖЕН БЫТЬ ДО router.all) ---
+  router.post('/tasks', express.json(), (req, res) => {
+    const { title } = req.body || {};
+    if (typeof title !== 'string' || title.trim().length === 0) {
+      return res.status(400).json({
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: 'Название не может быть пустым'
+        }
+      });
+    }
+    res.status(501).json({ error: { code: 'NOT_IMPLEMENTED', message: 'Создание пока не реализовано' } });
+  });
+  // -----------------------------------------------------------------
+
+  // 405 Method Not Allowed (ДОЛЖЕН БЫТЬ ПОСЛЕ POST)
   const knownPaths = ['/health', '/categories', '/tasks', '/tasks/:id'];
   for (const path of knownPaths) {
     router.all(path, (req, res, next) => {
