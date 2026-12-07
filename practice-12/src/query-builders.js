@@ -13,33 +13,6 @@ export function escapeLikePattern(value) {
   return value.replace(/[\\%_]/g, '\\$&');
 }
 
-// export function buildListTasksQuery(filters) {
-//   const conditions = [];
-//   const values = [];
-
-//   if (filters.completed !== null) {
-//     conditions.push('completed = $' + (values.length + 1));
-//     values.push(filters.completed);
-//   }
-//   if (filters.priority !== null) {
-//     conditions.push('priority = $' + (values.length + 1));
-//     values.push(filters.priority);
-//   }
-//   if (filters.categoryId !== null) {
-//     conditions.push('category_id = $' + (values.length + 1));
-//     values.push(filters.categoryId);
-//   }
-//   if (filters.q) {
-//     conditions.push("title ILIKE $" + (values.length + 1) + " ESCAPE '\\\\'");
-//     values.push('%' + escapeLikePattern(filters.q) + '%');
-//   }
-
-//   const whereClause = conditions.length ? ' WHERE ' + conditions.join(' AND ') : '';
-//   const text = `SELECT ${taskColumns} FROM public.tasks${whereClause} ORDER BY id`;
-
-//   return { text, values };
-// }
-
 export function buildListTasksQuery(filters) {
   const conditions = [];
   const values = [];
@@ -72,6 +45,8 @@ export function buildListTasksQuery(filters) {
   const text = `SELECT ${taskColumns} FROM public.tasks` + 
              (conditions.length ? ` WHERE ${conditions.join(' AND ')}` : '') +
              ` ORDER BY id`;
+
+  console.log(text)           
   return { text, values };
 }
 
@@ -97,10 +72,6 @@ export function buildUpdateTaskQuery(id, changes) {
     values.push(changes.categoryId);
   }
 
-  // if (setParts.length === 0) {
-  //   throw new Error('No fields to update');
-  // }
-
   if (setParts.length === 0) { 
     throw new Error( 'Нужно передать хотя бы одно поле для изменения.'); 
   }
@@ -108,5 +79,6 @@ export function buildUpdateTaskQuery(id, changes) {
   const text = `UPDATE public.tasks SET ${setParts.join(', ')} WHERE id = $${values.length + 1} RETURNING ${taskColumns}`;
   values.push(id);
 
+   console.log(text)     
   return { text, values };
 }
